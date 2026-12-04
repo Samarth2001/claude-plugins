@@ -4,8 +4,8 @@
 #
 #   scripts/check-version-bumps.sh <base-ref> [head-ref]
 #
-# A plugin's README, CHANGELOG, assets and tests don't count as shipped
-# changes. Skills and agents are Markdown too, so other .md files do.
+# A plugin's README, CHANGELOG, assets, tests and evals don't count as
+# shipped changes. Skills and agents are Markdown too, so other .md files do.
 set -euo pipefail
 
 base="${1:?usage: check-version-bumps.sh <base-ref> [head-ref]}"
@@ -23,7 +23,7 @@ for dir in $(git diff --name-only "$base" "$head" -- plugins | cut -d/ -f1-2 | s
   [ -n "$(git ls-tree "$head" -- "$manifest")" ] || continue # removed plugin
 
   shipped=$(git diff --name-only "$base" "$head" -- "$dir" |
-    grep -vE "^$dir/(README|CHANGELOG)\.md$|/assets/|\.test\.(ts|tsx)$" || true)
+    grep -vE "^$dir/(README|CHANGELOG)\.md$|/assets/|/evals/|\.test\.(ts|tsx)$" || true)
   [ -n "$shipped" ] || continue
 
   before=$(version_at "$base" "$manifest")

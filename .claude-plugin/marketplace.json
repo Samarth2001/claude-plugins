@@ -51,6 +51,13 @@
       "description": "A theme picker above the prompt: thumbnails of every theme, tried live one click at a time, kept or put back, with each theme's options and an install or remove button",
       "category": "mods",
       "tags": ["mod", "theme", "picker", "backdrop"]
+    },
+    {
+      "name": "interface",
+      "source": "./plugins/interface",
+      "description": "Review, build and animate web interfaces: usability, accessibility to WCAG 2.2 AA, layout, copy, type, colour and motion, measured on the running page",
+      "category": "skills",
+      "tags": ["skill", "accessibility", "ui", "motion", "review"]
     }
   ],
   "renames": { "buddy": "hud", "constellation": null, "real-sky": null }
