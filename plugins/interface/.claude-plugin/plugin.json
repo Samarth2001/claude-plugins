@@ -1,0 +1,11 @@
+{
+  "name": "interface",
+  "displayName": "Interface",
+  "version": "0.1.0",
+  "description": "Review, build and animate web interfaces: usability, accessibility to WCAG 2.2 AA, layout, copy, type, colour and motion, measured on the running page",
+  "author": { "name": "Samarth Rayar", "url": "https://github.com/Samarth2001" },
+  "homepage": "https://github.com/Samarth2001/claude-plugins/tree/main/plugins/interface",
+  "repository": "https://github.com/Samarth2001/claude-plugins",
+  "license": "MIT",
+  "keywords": ["skill", "ui", "ux", "accessibility", "wcag", "design", "motion", "review"]
+}

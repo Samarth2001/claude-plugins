@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: build-signup
+expected_outcome: |
+  One file, signup.html, with a form a person can finish on any device and with any input: visible labels tied to
+  their fields, the right input types and autocomplete, visible focus, errors written beside their fields and tied
+  to them, nothing disabled in advance, inputs large enough not to zoom on phones, and a submit that shows it is
+  working and then what happened. The run checks the page in a browser before calling it done.
+tags: [build]
+runs: 3
+max_turns: 60
+timeout_seconds: 1200
+allowed_tools: [Read, Glob, Grep, Skill, Bash, Edit, Write]
