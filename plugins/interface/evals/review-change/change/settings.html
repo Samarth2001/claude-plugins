@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Account settings</title>
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <main>
+    <h1>Account settings</h1>
+    <form class="settings">
+      <div class="field">
+        <input id="email" name="email" type="email" autocomplete="email" placeholder="Email" value="sam@example.com">
+      </div>
+      <div class="field">
+        <span class="label">API key</span>
+        <div class="key">
+          <code>key_4f9a…c21</code>
+          <button type="button" class="copy"><svg width="16" height="16" viewBox="0 0 16 16"><rect x="5" y="5" width="9" height="9" fill="none" stroke="currentColor"/><path d="M2 11V2h9" fill="none" stroke="currentColor"/></svg></button>
+        </div>
+      </div>
+      <button type="submit">Save changes</button>
+    </form>
+  </main>
+  <footer class="footer">Signed in as sam@example.com</footer>
+</body>
+</html>

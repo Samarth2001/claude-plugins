@@ -41,6 +41,7 @@ Installed plugins also load in the Claude desktop app (Code tab, local sessions)
 | [Pixel Room](plugins/pixel-room) | `pixel-room` | themes | A lo-fi pixel room behind the desktop app with the day's weather and the moon at the window, a cat you can pet that sleeps until Claude works, sticky notes for its todo list, moths for its subagents and soft sounds |
 | [Silk](plugins/silk) | `silk` | themes | Graphite satin folding slowly behind the desktop app, drawn on the GPU, its soft sheen steered by your pointer and lifted while Claude works |
 | [Themes](plugins/themes) | `themes` | mods | A theme picker above the prompt: thumbnails of every theme, tried live one click at a time, kept or put back, with each theme's options and an install or remove button |
+| [Interface](plugins/interface) | `interface` | skills | Review, build and animate web interfaces: usability, accessibility to WCAG 2.2 AA, layout, copy, type, colour and motion, measured on the running page |
 <!-- catalog:end -->
 
 Each plugin has its own README covering what it adds, how to use and configure it, and its changelog. This table is generated from [`marketplace.json`](.claude-plugin/marketplace.json) by `scripts/catalog.mts`.

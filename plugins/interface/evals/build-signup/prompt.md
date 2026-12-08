@@ -1,0 +1,1 @@
+Make a sign-up page: name, email, a checkbox to accept the terms and a button to create the account. Put it all in one file, signup.html, with plain HTML, CSS and JavaScript. There's no backend yet, so fake the request.
