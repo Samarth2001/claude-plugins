@@ -1,14 +1,3 @@
-#!/usr/bin/env node
-// Measures a running page for the interface skills and prints the results as
-// JSON. It only reads: the page loads in a headless browser, nothing in the
-// project changes, and screenshots go to a temporary folder.
-//
-//   node inspect.mjs <url or file> [--out <dir>] [--widths 320,390,768,1280]
-//                    [--tabs 80] [--wait 600] [--browser <executable>]
-//
-// Playwright is resolved from the current folder first, so run it from the
-// project root. axe-core is used too when the project has it.
-
 import { createRequire } from 'node:module'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -16,15 +5,14 @@ import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 
-const LIST = 12 // longest list printed per check; totals are always given
+const LIST = 12
+const TABS = 80
 
 const { values: opts, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     out: { type: 'string' },
     widths: { type: 'string', default: '320,390,768,1280' },
-    tabs: { type: 'string', default: '80' },
-    wait: { type: 'string', default: '600' },
     browser: { type: 'string' },
   },
 })
@@ -34,13 +22,11 @@ const fail = (code, message) => {
   process.exit(code)
 }
 
-const target = positionals[0] ?? fail(2, 'usage: inspect.mjs <url or file> [--out dir] [--widths 320,390,768,1280]')
+const target = positionals[0] ?? fail(2, 'usage: inspect.mjs <url or file> [--out dir] [--widths 320,390,768,1280] [--browser path]')
 const url = toUrl(target)
 const widths = opts.widths.split(',').map(Number).filter(w => w >= 200).sort((a, b) => a - b)
 const widest = widths.at(-1) ?? fail(2, '--widths needs at least one width of 200 or more')
 const phone = widths.find(w => w >= 360) ?? widths[0]
-const tabs = Math.max(1, Number(opts.tabs) || 80)
-const wait = Math.max(0, Number(opts.wait) || 0)
 const out = opts.out ? resolve(opts.out) : mkdtempSync(join(tmpdir(), 'interface-inspect-'))
 mkdirSync(out, { recursive: true })
 
@@ -64,9 +50,9 @@ const report = {
 }
 
 try {
-  // The widest light page carries the checks that don't depend on width.
   const base = await open({ width: widest, height: 900 })
   report.document = await base.evaluate(documentFacts)
+  const lightBackground = await base.evaluate(rootBackground)
   report.names = await names(base)
   report.keyboard = await keyboard(base)
   report.contrast = { light: await base.evaluate(contrast, LIST) }
@@ -86,14 +72,13 @@ try {
     await page.context().close()
   }
 
-  // A 1280 by 800 window at 200% zoom lays out like a 640 by 400 one.
   const zoomed = await open({ width: 640, height: 400 }, { deviceScaleFactor: 2 })
   report.layout.zoom200 = { ...(await zoomed.evaluate(layout, LIST)), screenshot: await shot(zoomed, 'zoom-200') }
   await zoomed.context().close()
 
   const dark = await open({ width: widest, height: 900 }, { colorScheme: 'dark' })
   const darkPhone = await open({ width: phone, height: 844 }, { colorScheme: 'dark' })
-  const hasDarkTheme = (await dark.evaluate(rootBackground)) !== report.document.rootBackground
+  const hasDarkTheme = (await dark.evaluate(rootBackground)) !== lightBackground
   report.contrast.dark = hasDarkTheme ? await dark.evaluate(contrast, LIST) : 'the page looks the same in dark mode'
   report.layout.dark = { [widest]: await shot(dark, `dark-${widest}`), [phone]: await shot(darkPhone, `dark-${phone}`) }
   await dark.context().close()
@@ -116,8 +101,6 @@ report.limits = [
   'A focus indicator counts as visible when the focused control looks different from the unfocused one. Whether it is strong enough is a judgement for a person.',
 ]
 process.stdout.write(`${JSON.stringify(report, null, 2)}\n`)
-
-// ---------------------------------------------------------------- node side
 
 function toUrl(input) {
   if (/^https?:\/\//.test(input) || input.startsWith('file:')) return input
@@ -154,7 +137,7 @@ async function open(viewport, options = {}) {
   await page.goto(url, { waitUntil: 'load', timeout: 30_000 })
   await page.waitForLoadState('networkidle', { timeout: 5_000 }).catch(() => {})
   await page.evaluate(() => document.fonts?.ready)
-  await page.waitForTimeout(wait)
+  await page.waitForTimeout(600)
   await page.evaluate(helpers)
   return page
 }
@@ -163,7 +146,6 @@ async function shot(page, name) {
   const path = join(out, `${name}.png`)
   const { width, height } = page.viewportSize()
   const full = await page.evaluate(() => document.documentElement.scrollHeight)
-  // Three screens tall at most: a longer image is too small to read.
   await page.screenshot({ path, fullPage: true, clip: { x: 0, y: 0, width, height: Math.min(full, height * 3) } })
   return path
 }
@@ -194,7 +176,6 @@ async function names(page) {
     } catch {
       continue
     }
-    // An inline icon is the control's business: the control is reported.
     if (!where?.visible || (where.tag === 'svg' && !where.role)) continue
     ;(name ? placeholderOnly : unnamed).push({ role, ...where.at })
   }
@@ -210,14 +191,13 @@ async function keyboard(page) {
   const stops = []
   const seen = new Map()
   let trap = null
-  for (let i = 0; i < tabs; i++) {
+  for (let i = 0; i < TABS; i++) {
     await page.keyboard.press('Tab')
     const now = await page.evaluate(() => globalThis.__ix.focused())
     if (!now) {
-      if (stops.length) break // focus left the page: the tab order is complete
+      if (stops.length) break
       continue
     }
-    // Focus that comes back round without leaving the page is held in a loop.
     if (seen.has(now.key)) {
       trap = { cycle: stops.slice(seen.get(now.key)).map(s => s.selector) }
       break
@@ -237,7 +217,6 @@ async function keyboard(page) {
   }
 }
 
-// Compares the focused control with itself unfocused, pixel for pixel.
 async function indicator(page, rect) {
   if (!rect || rect.width < 1 || rect.height < 1) return null
   const viewport = page.viewportSize()
@@ -258,7 +237,6 @@ async function indicator(page, rect) {
 }
 
 async function axe(page) {
-  // axe fetches stylesheets itself, and its failed requests are not the page's errors.
   page.removeAllListeners('console')
   await page.evaluate(axeSource)
   const result = await page.evaluate(() =>
@@ -276,10 +254,6 @@ async function axe(page) {
   }))
 }
 
-// ---------------------------------------------------------------- page side
-// Each function below runs inside the page and can only see its arguments
-// and globalThis.__ix, which helpers() installs.
-
 function helpers() {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 1
@@ -288,7 +262,6 @@ function helpers() {
   const keys = new WeakMap()
   let count = 0
 
-  // Any colour the browser understands (oklch, color-mix, lab...) as sRGB.
   const rgba = css => {
     if (!css || css === 'transparent') return [0, 0, 0, 0]
     paint.clearRect(0, 0, 1, 1)
@@ -311,15 +284,12 @@ function helpers() {
   }
   const hex = rgb => `#${rgb.slice(0, 3).map(v => Math.round(v).toString(16).padStart(2, '0')).join('')}`
 
-  // The browser's own canvas colour shows wherever nothing else is painted.
   const canvasColour = () => {
     const scheme = getComputedStyle(document.documentElement).colorScheme
     const dark = scheme.includes('dark') && (!scheme.includes('light') || matchMedia('(prefers-color-scheme: dark)').matches)
     return dark ? [18, 18, 18, 1] : [255, 255, 255, 1]
   }
 
-  // What is painted behind an element: the colour, or null when an image,
-  // gradient, video or canvas is part of it.
   const backdrop = el => {
     const layers = []
     const rect = el.getBoundingClientRect()
@@ -381,7 +351,6 @@ function helpers() {
       const labelledBy = (el.getAttribute('aria-labelledby') ?? '').split(/\s+/).map(id => document.getElementById(id)).filter(Boolean)
       const name = (el.getAttribute('aria-label') || labelledBy.map(l => text(l, 40)).join(' ') ||
         [...(el.labels ?? [])].map(l => text(l, 40)).join(' ') || text(el, 40) || el.getAttribute('title') || '').trim()
-      // Hidden when no sample point inside the control lands on it.
       const points = [[0.5, 0.5], [0.1, 0.1], [0.9, 0.1], [0.1, 0.9], [0.9, 0.9]]
       let cover = null
       const hidden = points.every(([fx, fy]) => {
@@ -422,7 +391,6 @@ function documentFacts() {
     h1: headings.filter(h => h.level === 1).length,
     skippedLevels: skips,
     main: document.querySelectorAll('main, [role="main"]').length,
-    rootBackground: globalThis.__ix.hex(globalThis.__ix.backdrop(document.body) ?? [0, 0, 0]),
   }
 }
 
@@ -482,7 +450,6 @@ function contrast(limit) {
       const value = ix.ratio(colour, inside)
       if (value < 4.5) placeholders.push({ ...ix.at(field), placeholder: field.placeholder.slice(0, 40), ratio: value })
     }
-    // A field's edge needs 3:1 against its surroundings, from a border or a fill.
     const border = parseFloat(own.borderBottomWidth) > 0 ? ix.ratio(ix.over(ix.rgba(own.borderBottomColor), outside), outside) : 1
     const fill = ix.ratio(inside, outside)
     if (Math.max(border, fill) < 3) boundaries.push({ ...ix.at(field), border, fill })
@@ -509,12 +476,10 @@ function layout(limit) {
   }
   const outside = []
   for (const el of document.body.querySelectorAll('*')) {
-    // A moving element's box is mid-flight; its resting place is what counts.
     if (!ix.visible(el) || el.getAnimations().length) continue
     const r = el.getBoundingClientRect()
     if ((r.right > width + 1 || r.left < -1) && r.width > 0 && !clipsX(el)) outside.push(el)
   }
-  // Report the outermost offenders only: their children overflow with them.
   const roots = outside.filter(el => !outside.includes(el.parentElement))
   const clipped = []
   for (const el of document.body.querySelectorAll('*')) {
@@ -546,7 +511,6 @@ function targets(limit) {
     return !!block && ix.text(block, 500).length > ix.text(el, 500).length + 10
   }
   const area = el => {
-    // A label that toggles its control is part of the target.
     let r = el.getBoundingClientRect()
     for (const label of el.labels ?? []) {
       const l = label.getBoundingClientRect()
@@ -561,17 +525,13 @@ function targets(limit) {
   const distanceToRect = (x, y, r) => Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom))
   const failing = []
   for (const t of boxes.filter(b => b.small)) {
-    // WCAG 2.5.8 spacing exception: a 24px circle on the target's centre
-    // must not touch another target or another small target's circle.
     const clash = boxes.find(o => o !== t && !o.el.contains(t.el) && !t.el.contains(o.el) &&
       (distanceToRect(t.cx, t.cy, o.r) < 12 || (o.small && Math.hypot(o.cx - t.cx, o.cy - t.cy) < 24)))
     if (clash) failing.push({ ...ix.at(t.el), size: `${Math.round(t.r.width)}x${Math.round(t.r.height)}`, near: ix.selector(clash.el) })
   }
-  const under44 = boxes.filter(b => b.r.width < 44 || b.r.height < 44)
   return {
     checked: boxes.length,
     failing: { total: failing.length, items: failing.slice(0, limit) },
-    under44: { total: under44.length, items: under44.slice(0, 5).map(b => ({ ...ix.at(b.el), size: `${Math.round(b.r.width)}x${Math.round(b.r.height)}` })) },
   }
 }
 

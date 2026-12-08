@@ -15,28 +15,20 @@ First find what the project uses: duration and easing tokens, a motion library (
 
 ## Decide, in this order
 
-Each answer limits the next. Stop at the first "no".
+Each answer limits the next. Stop at the first "no". The values for each come from `motion.md`.
 
-1. **Should it move?** Count how often a person sees it. Dozens of times a day, or triggered from the keyboard: no motion, or a fade of 100 ms at most. On first page load: no.
-2. **What is its one job?** Where something came from or went; that an action registered; that something changed and needs a look; that one thing became another. No job, no motion.
-3. **What moves?** `transform` and `opacity` wherever possible. A fade; a scale from 0.95; a short slide of 4 to 8 px for something appearing in place, or the full distance for something arriving from off screen; `clip-path` for reveals; FLIP for layout changes.
-4. **Which curve?** Ease-out for entering and responding; ease-in-out for moving across the screen; a spring for anything a finger or pointer drags; linear only for constant motion.
-5. **How long?** From the timing in `motion.md`: shorter for small and near, longer for large and far, never over 500 ms for interface motion.
-6. **What if it's interrupted?** Toggled again halfway, it reverses from where it is. A hover that leaves early doesn't finish the entrance first.
-7. **How does it leave?** Faster than it came, with no bounce, often just a fade.
-8. **What does reduced motion get?** Write it now, not later: the same change with the movement removed, usually a short fade, or nothing.
-9. **Which tool?** CSS transitions for state changes, since they retarget when interrupted. CSS keyframes for one-shot or looping decoration. `@starting-style` for elements entering from `display: none`, including `dialog` and `popover`. The View Transitions API for route changes and shared elements. The Web Animations API for motion started from script. The project's library for gestures, layout animation and exit animations in React.
+1. **Should it move?** Not if it's frequent, triggered from the keyboard, or on first load.
+2. **What is its one job?** No job, no motion.
+3. **What moves?** A fade, a small scale, a slide of 4 to 8 px for something appearing in place or the full distance for something arriving from off screen, `clip-path` for reveals, FLIP for layout changes.
+4. **Which curve, and how long?** By its size, distance and whether a pointer drags it.
+5. **What happens when it's interrupted, how does it leave, and what does reduced motion get?** Decide all three now, not later.
+6. **Which tool?** CSS transitions for state changes, since they retarget when interrupted. CSS keyframes for one-shot or looping decoration. `@starting-style` for elements entering from `display: none`, including `dialog` and `popover`. The View Transitions API for route changes and shared elements. The Web Animations API for motion started from script. The project's library for gestures, layout animation and exit animations in React.
 
 ## Build
 
 1. Take the closest recipe and adapt its values to the project's tokens.
 2. Write the reduced-motion path in the same change.
-3. Check it in a browser, with a short Playwright script:
-   - the curve and the end state: start it, slow it with `document.getAnimations().forEach(a => a.playbackRate = 0.1)`, and take screenshots along the way;
-   - interruption: toggle it faster than it runs and confirm it reverses from where it is;
-   - reduced motion: `page.emulateMedia({ reducedMotion: 'reduce' })`, or the inspect script's `motion.reduced`.
-
-   Some checks need a person; list them as not verified: dropped frames in the Performance panel at 4x CPU slowdown, and anything driven by touch on a real phone.
+3. Check it with a short Playwright script: slow it with `document.getAnimations().forEach(a => a.playbackRate = 0.1)` and take screenshots, toggle it faster than it runs, and emulate reduced motion with `page.emulateMedia({ reducedMotion: 'reduce' })`. Frame rate under CPU throttling and touch on a real phone need a person: list them as not verified.
 
 ## Review
 

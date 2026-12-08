@@ -44,7 +44,6 @@ Before code, list what each piece must handle, and write the copy for each:
 
 Read the rules that apply before writing: always [tasks.md](${CLAUDE_PLUGIN_ROOT}/rules/tasks.md) and [access.md](${CLAUDE_PLUGIN_ROOT}/rules/access.md); [layout.md](${CLAUDE_PLUGIN_ROOT}/rules/layout.md) for page structure; [content.md](${CLAUDE_PLUGIN_ROOT}/rules/content.md) for any words; [visual.md](${CLAUDE_PLUGIN_ROOT}/rules/visual.md) for styling; [motion.md](${CLAUDE_PLUGIN_ROOT}/rules/motion.md) for any transition. They are the bar the `review` skill holds this work to.
 
-- **Semantic HTML first**: `button`, `a href`, `form`, `label`, `fieldset`, `nav`, `main`, headings in order, `table` for tabular data.
 - **Native behaviour before custom code**: `dialog` with `showModal()` for modals (focus containment and Escape included), the `popover` attribute for non-modal overlays, `details` for disclosure, input `type`, `inputmode` and `autocomplete` for forms.
 - **Complex widgets come from a tested source**: comboboxes, menus, date pickers and sliders from the project's library or a headless one built on the ARIA patterns (Radix, React Aria, Headless UI, Ark UI). A hand-rolled combobox is rarely accessible.
 - **Modern CSS**: `clamp()` for fluid type and space, container queries for components that live in different widths, logical properties, `:focus-visible`, `@media (hover: hover)`, `prefers-reduced-motion` and `color-scheme`.

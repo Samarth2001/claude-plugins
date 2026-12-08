@@ -1,12 +1,12 @@
 # Motion
 
-The bar every animation must meet. The `motion` skill covers how to design and build motion; this file is what a review checks.
+The bar every animation must meet.
 
 ## How to check
 
 1. Search the styles and components for `transition`, `animation`, `@keyframes`, `animate(`, `motion.` and spring or tween libraries.
 2. Read the inspect script's `motion` results: what runs on load, what loops forever, and what still moves under reduced motion.
-3. Trigger each animated element and watch it at normal speed, then at 10% speed (DevTools, Animations panel) to see its curve and end state.
+3. Trigger each animated element and watch it at normal speed, then slowed down, to see its curve and end state.
 
 ## Purpose
 

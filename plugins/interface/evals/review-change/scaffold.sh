@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Builds a repository whose branch changes the settings page: base/ is main,
-# change/ is one commit on top of it.
 set -euo pipefail
 here="$(dirname "$0")"
 git init -q -b main .

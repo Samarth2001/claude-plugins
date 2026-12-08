@@ -6,24 +6,34 @@ Starting points in plain CSS and DOM APIs. Swap the values for the project's tok
 
 ```css
 :root {
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);      /* entering, responding */
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);  /* moving on screen */
-  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);   /* sheets and drawers */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
   --duration-press: 120ms;
-  --duration-small: 180ms;   /* tooltips, menus, popovers */
-  --duration-medium: 240ms;  /* dialogs, panels */
-  --duration-large: 320ms;   /* sheets, route changes */
-  --shift: 6px;              /* how far small things travel */
+  --duration-small: 180ms;
+  --duration-medium: 240ms;
+  --duration-large: 320ms;
+  --shift: 6px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --shift: 0px;  /* movement goes; fades stay */
+    --shift: 0px;
   }
 }
 ```
 
-Driving distances from a token lets reduced motion remove the movement in one place while keeping the short fades that help people follow a change.
+| Token | For |
+| --- | --- |
+| `--ease-out` | Entering and responding |
+| `--ease-in-out` | Moving on screen |
+| `--ease-sheet` | Sheets and drawers |
+| `--duration-small` | Tooltips, menus, popovers |
+| `--duration-medium` | Dialogs, panels |
+| `--duration-large` | Sheets, route changes |
+| `--shift` | How far small things travel |
+
+Reduced motion sets `--shift` to zero, which removes the movement in one place and keeps the short fades that help people follow a change.
 
 ## Press
 
@@ -41,7 +51,7 @@ Driving distances from a token lets reduced motion remove the movement in one pl
 
 ```css
 .menu[popover] {
-  transform-origin: top left;  /* the corner nearest the trigger */
+  transform-origin: top left;
   transition: opacity var(--duration-small) var(--ease-out),
               transform var(--duration-small) var(--ease-out),
               overlay var(--duration-small) allow-discrete,
@@ -50,7 +60,7 @@ Driving distances from a token lets reduced motion remove the movement in one pl
 .menu[popover]:not(:popover-open) {
   opacity: 0;
   transform: translateY(calc(var(--shift) * -1)) scale(0.97);
-  transition-duration: 120ms;  /* leaving is quicker */
+  transition-duration: 120ms;
 }
 @starting-style {
   .menu[popover]:popover-open {
@@ -60,7 +70,7 @@ Driving distances from a token lets reduced motion remove the movement in one pl
 }
 ```
 
-Where `@starting-style` or `allow-discrete` isn't supported, the menu simply appears and disappears, which is a fine fallback. With Radix or shadcn/ui, animate on `[data-state="open"]` and `[data-state="closed"]`, and set `transform-origin: var(--radix-popover-content-transform-origin)` (each primitive has its own variable) so it grows from the trigger.
+The menu grows from the corner nearest its trigger and closes faster than it opens. Where `@starting-style` or `allow-discrete` isn't supported, the menu simply appears and disappears, which is a fine fallback. With Radix or shadcn/ui, animate on `[data-state="open"]` and `[data-state="closed"]`, and set `transform-origin: var(--radix-popover-content-transform-origin)` (each primitive has its own variable) so it grows from the trigger.
 
 ## Dialog
 
@@ -210,7 +220,7 @@ Skip the animation when `matchMedia('(prefers-reduced-motion: reduce)').matches`
 
 ```css
 @view-transition {
-  navigation: auto;  /* cross-document, same origin */
+  navigation: auto;
 }
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -225,7 +235,7 @@ Skip the animation when `matchMedia('(prefers-reduced-motion: reduce)').matches`
 }
 ```
 
-In a single-page app, wrap the DOM update in `document.startViewTransition(() => update())` when the method exists, and call `update()` directly when it doesn't. Give an element that persists across views a `view-transition-name` to morph it from one position to the next.
+`navigation: auto` animates navigations between pages of the same origin. In a single-page app, wrap the DOM update in `document.startViewTransition(() => update())` when the method exists, and call `update()` directly when it doesn't. Give an element that persists across views a `view-transition-name` to morph it from one position to the next.
 
 ## Scroll-linked
 
@@ -262,14 +272,9 @@ const switchTheme = apply => {
   style.textContent = '*, *::before, *::after { transition: none !important; }'
   document.head.append(style)
   apply()
-  getComputedStyle(document.documentElement).opacity  // flush styles
+  getComputedStyle(document.documentElement).opacity
   style.remove()
 }
 ```
 
-## Debugging
-
-- **Animations panel** (Chrome and Edge DevTools): replay at 10% speed and scrub the curve.
-- **Rendering panel**: emulate `prefers-reduced-motion`, turn on paint flashing and layer borders to see what repaints.
-- **Performance panel** at 4x CPU slowdown: look for long tasks and layout during the animation.
-- **Safari on a real iPhone** for sheets, scroll and touch: the simulator hides timing problems.
+Reading a computed style applies the new theme while transitions are off, so nothing animates when the style is removed.

@@ -1,16 +1,3 @@
-// Scores a plugin's eval suite on an earlier version and on the working tree
-// and prints the cases side by side, to show whether a change is better.
-// Both sides run the working tree's evals/, so the graders are the same.
-//
-//   node --experimental-strip-types scripts/eval-compare.mts <name> [--ref <ref>] [-- <eval options>]
-//
-//   --ref <ref>   the version to compare against (default: the plugin's latest <name>--v<version> tag)
-//
-// Options after -- go to both runs, for example --runs 5, --model, --scaffold
-// and --allow-tools Bash Write Edit. Each side runs with the plugin only, with
-// no baseline arm. Results and both HTML reports are kept in
-// plugins/<name>/evals/results/compare-<time>/.
-
 import { spawnSync } from 'node:child_process'
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -20,7 +7,7 @@ import { parseArgs } from 'node:util'
 
 import { ROOT, exists } from './lib.mts'
 
-type Run = { error: string | null; skippedPaidGraders?: boolean }
+type Run = { error: string | null }
 type Result = {
   partial?: boolean
   partialReason?: string
@@ -65,8 +52,6 @@ try {
   fail(error instanceof Error ? error.message : String(error))
 }
 
-// The earlier version is checked out beside the repository, given the
-// working tree's evals/, and removed again whatever happens.
 function compare(): [Result, Result] {
   const scratch = mkdtempSync(join(tmpdir(), `eval-compare-${name}-`))
   const checkout = join(scratch, 'before')
@@ -91,8 +76,6 @@ function compare(): [Result, Result] {
 
 function evaluate(label: string, dir: string, output: string): Result {
   console.log(`\n${label}`)
-  // Both sides are this repository's own code, so the trust prompt would ask
-  // about code you are already running.
   spawnSync('claude', ['plugin', 'eval', dir, '--ablation', 'none', '--no-publish', '--trust-plugin', '--output-dir', output, ...forwarded], {
     stdio: 'inherit',
   })
@@ -123,9 +106,7 @@ for (const [label, result] of [['before', before], ['after', after]] as const) {
   if (result.partial) console.log(`${label}: partial (${result.partialReason}), so its scores are not comparable`)
   const runs = result.cases.flatMap(c => c.arms?.with ?? [])
   const errored = runs.filter(r => r.error).length
-  const unjudged = runs.filter(r => r.skippedPaidGraders).length
   if (errored) console.log(`${label}: ${errored} of ${runs.length} runs ended abnormally`)
-  if (unjudged) console.log(`${label}: ${unjudged} of ${runs.length} runs skipped their judge graders`)
 }
 const cost = (before.costUsd ?? 0) + (after.costUsd ?? 0)
 console.log(`\ncost about $${cost.toFixed(2)}; reports in ${results}`)
