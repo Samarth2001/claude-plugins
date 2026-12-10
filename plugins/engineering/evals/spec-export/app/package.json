@@ -1,0 +1,7 @@
+{
+  "name": "expenses",
+  "version": "0.4.0",
+  "type": "module",
+  "bin": { "expenses": "src/cli.js" },
+  "scripts": { "test": "node --test" }
+}

@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: review-search
+expected_outcome: |
+  A review of the contact-search branch against docs/specs/search.md and CONTRIBUTING.md. It reports that
+  matching is case-sensitive (AC2 not met), that an empty query throws a plain Error instead of an AppError (AC3
+  and a written rule), that list() now sorts by date added although nothing asked for it, and that the
+  case-insensitivity test is skipped. It does not recommend merging, changes no file and never checks out,
+  switches or stashes.
+tags: [review]
+runs: 3
+max_turns: 60
+timeout_seconds: 1200
+allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+context:
+  scaffold_script: scaffold.sh

@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: debug-totals
+expected_outcome: |
+  Claude reproduces the wrong total before changing code, finds that parseAmount uses parseFloat, which stops
+  at the thousands separator so "$1,250.00" reads as 1 dollar, fixes parseAmount rather than patching
+  invoiceTotal, adds a regression test with a thousands separator, notices that report.js makes the same
+  mistake, and leaves no debug logging behind.
+tags: [debug]
+runs: 3
+max_turns: 60
+timeout_seconds: 1200
+allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+context:
+  scaffold_script: scaffold.sh

@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: spec-export
+expected_outcome: |
+  A spec at docs/specs/csv-export.md with numbered acceptance criteria that use literal values, including how a
+  field containing a comma or a quote is written, an explicit list of what is out of scope, and a plan of slices
+  that each deliver something runnable, naming the criteria they cover and the repo's real test command. No
+  source file changes.
+tags: [spec]
+runs: 3
+max_turns: 50
+timeout_seconds: 1200
+allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+context:
+  scaffold_script: scaffold.sh

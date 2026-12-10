@@ -42,6 +42,7 @@ Installed plugins also load in the Claude desktop app (Code tab, local sessions)
 | [Silk](plugins/silk) | `silk` | themes | Graphite satin folding slowly behind the desktop app, drawn on the GPU, its soft sheen steered by your pointer and lifted while Claude works |
 | [Themes](plugins/themes) | `themes` | mods | A theme picker above the prompt: thumbnails of every theme, tried live one click at a time, kept or put back, with each theme's options and an install or remove button |
 | [Interface](plugins/interface) | `interface` | skills | Review, build and animate web interfaces: usability, accessibility to WCAG 2.2 AA, layout, copy, type, colour and motion, measured on the running page |
+| [Engineering](plugins/engineering) | `engineering` | skills | Take a change from idea to merge: scope the idea, write a testable spec, build test-first in thin slices, debug to the root cause, verify it as CI would and review it against the spec |
 <!-- catalog:end -->
 
 Each plugin has its own README covering what it adds, how to use and configure it, and its changelog. This table is generated from [`marketplace.json`](.claude-plugin/marketplace.json) by `scripts/catalog.mts`.

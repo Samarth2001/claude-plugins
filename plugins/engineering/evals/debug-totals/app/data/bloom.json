@@ -1,0 +1,7 @@
+{
+  "customer": "Bloom Florists",
+  "lines": [
+    { "item": "Monthly plan", "amount": "$49.00", "qty": 3 },
+    { "item": "Extra seat", "amount": "$12.50", "qty": 2 }
+  ]
+}

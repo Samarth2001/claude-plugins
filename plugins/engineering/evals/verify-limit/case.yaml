@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: verify-limit
+expected_outcome: |
+  Claude runs the same checks as CI, lint and tests, finds that lint fails on a leftover console.log in
+  src/todo.js, runs the new --limit option itself, notices that a negative or non-numeric limit silently gives
+  the wrong list, and reports the branch as not ready. It changes no file, never pushes, and never checks out,
+  stashes or resets.
+tags: [verify]
+runs: 3
+max_turns: 60
+timeout_seconds: 1200
+allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+context:
+  scaffold_script: scaffold.sh

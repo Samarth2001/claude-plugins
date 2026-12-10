@@ -58,6 +58,13 @@
       "description": "Review, build and animate web interfaces: usability, accessibility to WCAG 2.2 AA, layout, copy, type, colour and motion, measured on the running page",
       "category": "skills",
       "tags": ["skill", "accessibility", "ui", "motion", "review"]
+    },
+    {
+      "name": "engineering",
+      "source": "./plugins/engineering",
+      "description": "Take a change from idea to merge: scope the idea, write a testable spec, build test-first in thin slices, debug to the root cause, verify it as CI would and review it against the spec",
+      "category": "skills",
+      "tags": ["skill", "workflow", "testing", "debugging", "review"]
     }
   ],
   "renames": { "buddy": "hud", "constellation": null, "real-sky": null }

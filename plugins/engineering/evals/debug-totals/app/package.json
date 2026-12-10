@@ -1,0 +1,6 @@
+{
+  "name": "invoices",
+  "version": "2.1.0",
+  "type": "module",
+  "scripts": { "test": "node --test", "total": "node src/cli.js" }
+}

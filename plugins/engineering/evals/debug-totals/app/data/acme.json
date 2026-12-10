@@ -1,0 +1,7 @@
+{
+  "customer": "Acme Ltd",
+  "lines": [
+    { "item": "Annual licence", "amount": "$1,250.00", "qty": 2 },
+    { "item": "Setup", "amount": "$20.00", "qty": 1 }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "engineering",
+  "displayName": "Engineering",
+  "version": "0.1.0",
+  "description": "Take a change from idea to merge: scope the idea, write a testable spec, build test-first in thin slices, debug to the root cause, verify it as CI would and review it against the spec",
+  "author": { "name": "Samarth Rayar", "url": "https://github.com/Samarth2001" },
+  "homepage": "https://github.com/Samarth2001/claude-plugins/tree/main/plugins/engineering",
+  "repository": "https://github.com/Samarth2001/claude-plugins",
+  "license": "MIT",
+  "keywords": ["skill", "workflow", "spec", "tdd", "debugging", "testing", "review", "pull-request"]
+}
