@@ -10,7 +10,7 @@ Every plugin lives in `plugins/<name>/` and has an entry in `.claude-plugin/mark
 - **Names.** Use kebab-case and keep `name` the same in the folder, `plugin.json` and the marketplace entry. Names that start with `claude-` or `anthropic-` are reserved.
 - **Marketplace entries** carry `name`, `source`, `description`, `category` and `tags`. Leave `version` out: `plugin.json` holds it. Suggested categories: `mods`, `skills`, `agents`, `hooks`, `mcp`, `output-styles`, `themes`, `bundles` (several kinds at once).
 - **No `CLAUDE.md` inside a plugin.** Claude Code doesn't load it from a plugin. Put instructions for Claude in a skill.
-- **Dev-only files stay outside plugins.** Asset generators and other tooling go in `scripts/`, because everything under `plugins/<name>/` ships to users. The one exception is `evals/`, which `claude plugin eval` reads from inside the plugin.
+- **Dev-only files stay outside plugins.** Asset generators and other tooling go in `scripts/`, because everything under `plugins/<name>/` ships to users.
 
 ## Add a plugin
 
@@ -41,24 +41,6 @@ claude --plugin-dir plugins/<name>           # a session with it loaded; mods ho
 
 `claude --debug` shows why a hook was skipped or a drawing refused. When Claude Code loads a mod from disk, it writes the mod's types to `plugins/<name>/.claude-plugin/types/` (gitignored). The mod's `tsconfig.json` extends them, so an editor or `npx tsc -p plugins/<name>` can type-check it.
 
-## Evals
-
-A plugin can keep cases for [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals) in `evals/`: a prompt, and graders that check what Claude did. Each case runs with the plugin and without it, so the score shows what the plugin adds.
-
-```bash
-claude plugin eval plugins/<name>
-```
-
-Add `--scaffold` when cases copy sample files into the workspace, and `--allow-tools Bash Write Edit` when they need shell or file tools; the plugin's README gives the exact command. Results go to `plugins/<name>/evals/results/`, which is gitignored.
-
-To check that a change is better than the last release, run the same suite on both:
-
-```bash
-node --experimental-strip-types scripts/eval-compare.mts <name> -- <eval options>
-```
-
-It checks out the plugin's latest `<name>--v<version>` tag (or `--ref <ref>`), runs the working tree's `evals/` against that version and against the working tree, and prints each case's score side by side. Scores vary between runs, so raise `--runs` before deciding on a small difference.
-
 ## Generated assets
 
 A script in `scripts/assets/` that renders a file into a plugin, such as a README image, must accept `--check`. With that flag it exits non-zero when the committed file is stale, and CI runs every such script that way. After changing what an asset is drawn from, run:
@@ -69,7 +51,7 @@ node --experimental-strip-types scripts/assets/<script>.mts
 
 ## Release
 
-Users only get a change when the plugin's `version` changes. CI fails when a plugin's shipped files change without a version bump. Docs, `assets/`, tests and `evals/` don't count as shipped files.
+Users only get a change when the plugin's `version` changes. CI fails when a plugin's shipped files change without a version bump. Docs, `assets/` and tests don't count as shipped files.
 
 1. Bump `version` in `plugins/<name>/.claude-plugin/plugin.json` ([semver](https://semver.org/)): a patch for fixes, a minor for features, a major for breaking changes such as renamed commands or settings.
 2. Move the changes into a new `## [<version>] - <date>` section of `plugins/<name>/CHANGELOG.md`.
@@ -95,4 +77,4 @@ Never change a plugin's `name`, because it is the install id. Change `displayNam
 
 ## Commits
 
-Commit as `Samarth Rayar <samarthsr2001@gmail.com>`. Make one change per commit. Start the subject with the plugin name for plugin changes (`<name>: ...`) and describe the area for repo-wide changes (`Release workflow: ...`).
+Make one change per commit. Start the subject with the plugin name for plugin changes (`<name>: ...`) and describe the area for repo-wide changes (`Release workflow: ...`).

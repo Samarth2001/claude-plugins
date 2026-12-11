@@ -35,7 +35,7 @@ The frontmatter starts on the first line. If it doesn't parse, the whole file is
 - **Put scripts in the skill folder** and reference them with `${CLAUDE_SKILL_DIR}` or `${CLAUDE_PLUGIN_ROOT}`, so they work wherever the plugin is installed.
 - **Inject live context with `` !`command` ``** when the skill needs fresh facts, such as the current diff. The output replaces the placeholder before Claude reads the skill.
 - **Test the trigger.** Ask for the task in plain words without naming the skill, and check that Claude picks it up. If it doesn't, rewrite the description.
-- **Measure it.** Write [eval cases](https://code.claude.com/docs/en/plugin-evals) in the plugin's `evals/` that ask for the task without naming the skill. A `tool_used` grader on `Skill` shows whether it was picked, and the score with and without the plugin shows what it adds.
+- **Measure it.** Write [eval cases](https://code.claude.com/docs/en/plugin-evals) that ask for the task without naming the skill. A `tool_used` grader on `Skill` shows whether it was picked, and the score with and without the plugin shows what it adds.
 
 ## Layout
 
