@@ -11,6 +11,5 @@ All notable changes to interface. The format follows [Keep a Changelog](https://
 - `motion`: designs, builds and reviews motion, with recipes for presses, popovers, dialogs, sheets, toasts, accordions, tabs, lists, page transitions, scroll and drag.
 - `rules/`: the bar all three skills share, one file per pass, with accessibility to WCAG 2.2 AA.
 - `scripts/inspect.mjs`: measures a running page in headless Chromium and prints JSON: names, a keyboard walk, contrast, target sizes, layout at each width and at 200% zoom, dark mode, motion with and without reduced motion, console errors, and axe-core results when the project has it.
-- Five eval cases for `claude plugin eval`.
 
 [0.1.0]: https://github.com/Samarth2001/claude-plugins/releases/tag/interface--v0.1.0

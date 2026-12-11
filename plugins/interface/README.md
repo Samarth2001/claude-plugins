@@ -60,24 +60,6 @@ It needs Node 20 or later and Playwright in the project (`npm i -D playwright`, 
 
 None.
 
-## Evals
-
-[`evals/`](evals/) holds five cases for [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals). Each runs Claude with and without the plugin and scores both.
-
-| Case | Checks |
-| --- | --- |
-| `review-planted` | An orders page with ten planted problems: each is found, located and ranked, and no file changes |
-| `review-deliberate` | A clean page whose `DESIGN.md` documents unusual choices: none are reported as problems |
-| `review-change` | A branch that removes a label and a focus style: they are reported as regressions, an older problem is kept apart, and nothing is checked out |
-| `build-signup` | A sign-up page from an empty folder: labels, autocomplete, errors, focus, sizes and feedback |
-| `motion-dropdown` | A menu that pops in and out: timing, curve, properties, origin, reduced motion, interruption and a fully hidden closed state |
-
-Four cases copy sample files into the workspace, and all of them need shell and file tools:
-
-```bash
-claude plugin eval plugins/interface --scaffold --allow-tools Bash Write Edit
-```
-
 ## Credits
 
 Written from scratch, drawing on these openly licensed collections:
